@@ -38,6 +38,11 @@ gpu_image = (
         f" && TORCH_CUDA_ARCH_LIST='{CUDA_ARCHES}' pip install --no-build-isolation .",
         f"cd /opt/hunyuan3d/hy3dgen/texgen/differentiable_renderer"
         f" && TORCH_CUDA_ARCH_LIST='{CUDA_ARCHES}' pip install --no-build-isolation .",
+        # hy3dgen targets an older diffusers; current diffusers refuses to load
+        # the local hunyuanpaint custom pipeline without trust_remote_code=True.
+        "sed -i 's|custom_pipeline=custom_pipeline_path, torch_dtype=torch.float16)"
+        "|custom_pipeline=custom_pipeline_path, torch_dtype=torch.float16, trust_remote_code=True)|'"
+        " /opt/hunyuan3d/hy3dgen/texgen/utils/multiview_utils.py",
     )
     .env({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
     .run_function(download_weights, timeout=3600)
