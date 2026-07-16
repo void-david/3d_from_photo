@@ -8,9 +8,12 @@ export interface ApiClient {
 }
 
 export class ApiError extends Error {
-  constructor(message: string, readonly code?: string) {
+  readonly code?: string;
+
+  constructor(message: string, code?: string) {
     super(message);
     this.name = "ApiError";
+    this.code = code;
   }
 }
 

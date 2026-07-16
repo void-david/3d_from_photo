@@ -76,7 +76,10 @@ def generate_fast(images: dict, cfg: dict) -> dict:
     return _run_job(images, cfg)
 
 
-@app.function(image=gpu_image, gpu="L40S", volumes={OUTPUTS_DIR: volume}, timeout=GPU_TIMEOUT)
+# A10G instead of the spec's L40S: user opted to stay card-free on Modal, and
+# L40S requires a payment method. 24GB may OOM on full shape+texture; revisit
+# if a payment method is added.
+@app.function(image=gpu_image, gpu="A10G", volumes={OUTPUTS_DIR: volume}, timeout=GPU_TIMEOUT)
 def generate_high(images: dict, cfg: dict) -> dict:
     return _run_job(images, cfg)
 
