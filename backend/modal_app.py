@@ -57,7 +57,9 @@ web_image = (
     .add_local_python_source("routing", "validation", "weights")
 )
 
-GPU_TIMEOUT = 900  # generous: covers cold model load + high-quality texture pass
+# Must absorb a Modal preemption mid-run: the input timer keeps counting while
+# the replacement container cold-starts, so budget two full attempts.
+GPU_TIMEOUT = 1800
 
 
 def _run_job(images: dict[str, bytes], cfg: dict) -> dict:
@@ -78,7 +80,13 @@ def _run_job(images: dict[str, bytes], cfg: dict) -> dict:
     return {"glb": f"{job_id}.glb"}
 
 
-@app.function(image=gpu_image, gpu="A10G", volumes={OUTPUTS_DIR: volume}, timeout=GPU_TIMEOUT)
+@app.function(
+    image=gpu_image,
+    gpu="A10G",
+    volumes={OUTPUTS_DIR: volume},
+    timeout=GPU_TIMEOUT,
+    scaledown_window=600,  # stay warm 10 min so back-to-back demo runs skip the cold start
+)
 def generate_fast(images: dict, cfg: dict) -> dict:
     return _run_job(images, cfg)
 
@@ -86,7 +94,13 @@ def generate_fast(images: dict, cfg: dict) -> dict:
 # A10G instead of the spec's L40S: user opted to stay card-free on Modal, and
 # L40S requires a payment method. 24GB may OOM on full shape+texture; revisit
 # if a payment method is added.
-@app.function(image=gpu_image, gpu="A10G", volumes={OUTPUTS_DIR: volume}, timeout=GPU_TIMEOUT)
+@app.function(
+    image=gpu_image,
+    gpu="A10G",
+    volumes={OUTPUTS_DIR: volume},
+    timeout=GPU_TIMEOUT,
+    scaledown_window=600,  # stay warm 10 min so back-to-back demo runs skip the cold start
+)
 def generate_high(images: dict, cfg: dict) -> dict:
     return _run_job(images, cfg)
 
