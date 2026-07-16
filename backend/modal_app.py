@@ -40,7 +40,7 @@ CUDA_ARCHES = "8.0;8.6;8.9;9.0"
 
 gpu_image = (
     modal.Image.from_registry("nvidia/cuda:12.4.1-devel-ubuntu22.04", add_python="3.11")
-    .apt_install("git", "libgl1", "libglib2.0-0", "libgomp1", "libegl1")
+    .apt_install("git", "clang", "libgl1", "libglib2.0-0", "libgomp1", "libegl1")
     .pip_install("torch==2.5.1", "torchvision==0.20.1")
     .pip_install("huggingface_hub[hf_transfer]", "fastapi[standard]", "wheel", "ninja", "setuptools")
     .run_commands(
