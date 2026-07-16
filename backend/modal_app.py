@@ -42,7 +42,7 @@ gpu_image = (
     modal.Image.from_registry("nvidia/cuda:12.4.1-devel-ubuntu22.04", add_python="3.11")
     .apt_install("git", "libgl1", "libglib2.0-0", "libgomp1", "libegl1")
     .pip_install("torch==2.5.1", "torchvision==0.20.1")
-    .pip_install("huggingface_hub[hf_transfer]", "fastapi[standard]")
+    .pip_install("huggingface_hub[hf_transfer]", "fastapi[standard]", "wheel", "ninja", "setuptools")
     .run_commands(
         "git clone --depth 1 https://github.com/Tencent/Hunyuan3D-2 /opt/hunyuan3d",
         "pip install -r /opt/hunyuan3d/requirements.txt",
