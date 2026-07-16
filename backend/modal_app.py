@@ -15,26 +15,13 @@ from modal import FunctionCall
 
 from routing import model_config
 from validation import ImageInput, ValidationError, validate_request
+from weights import download_weights
 
 app = modal.App("photo-to-3d")
 
 OUTPUTS_DIR = "/outputs"
 volume = modal.Volume.from_name("photo-to-3d-outputs", create_if_missing=True)
 stages = modal.Dict.from_name("photo-to-3d-stages", create_if_missing=True)
-
-HUNYUAN_REPOS = (
-    "tencent/Hunyuan3D-2",
-    "tencent/Hunyuan3D-2mini",
-    "tencent/Hunyuan3D-2mv",
-)
-
-
-def download_weights() -> None:
-    from huggingface_hub import snapshot_download
-
-    for repo in HUNYUAN_REPOS:
-        snapshot_download(repo)
-
 
 CUDA_ARCHES = "8.0;8.6;8.9;9.0"
 
@@ -54,13 +41,13 @@ gpu_image = (
     )
     .env({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
     .run_function(download_weights, timeout=3600)
-    .add_local_python_source("generation", "routing", "validation")
+    .add_local_python_source("generation", "routing", "validation", "weights")
 )
 
 web_image = (
     modal.Image.debian_slim(python_version="3.11")
     .pip_install("fastapi[standard]")
-    .add_local_python_source("routing", "validation")
+    .add_local_python_source("routing", "validation", "weights")
 )
 
 GPU_TIMEOUT = 900  # generous: covers cold model load + high-quality texture pass
