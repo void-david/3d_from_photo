@@ -96,6 +96,23 @@ Components:
 - E2E: manual — one fast and one high generation, single and multi-view,
   verified in viewer and product-page mock.
 
+## Development tooling: MCP servers & external service auth
+
+Development may involve setting up MCP servers (e.g., for Modal, Hugging Face,
+or other services that aid the workflow). The AI agent must not set these up
+unilaterally: for each MCP server or external-service credential it must
+
+1. **Ask the user for approval first**, explaining what the server/tool is for
+   and why it's needed.
+2. **Set it up only after approval**, following the service's documented steps.
+3. **Hand interactive logins to the user** — auth flows that need a browser or
+   account credentials (e.g., `modal token new`, `hf auth login`) are run by
+   the user, with the agent providing the exact command and verifying success
+   afterward.
+
+The same applies to non-MCP credentials the project needs (Modal API token,
+Hugging Face token for gated model downloads).
+
 ## Out of scope (v1)
 
 User accounts, persistence beyond the Volume, billing, rate limiting, custom
