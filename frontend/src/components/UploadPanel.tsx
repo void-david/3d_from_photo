@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Quality, ViewTag } from "../types";
 
 const VIEW_OPTIONS: ViewTag[] = ["front", "back", "left", "right"];
@@ -26,26 +26,37 @@ export function UploadPanel({ busy, onGenerate }: Props) {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [quality, setQuality] = useState<Quality>("fast");
   const [error, setError] = useState<string | null>(null);
+  const entriesRef = useRef(entries);
+  entriesRef.current = entries;
+
+  useEffect(() => {
+    return () => {
+      for (const entry of entriesRef.current) {
+        URL.revokeObjectURL(entry.previewUrl);
+      }
+    };
+  }, []);
 
   function addFiles(list: FileList | null) {
     if (!list) return;
     const next = [...entries];
+    let firstError: string | null = null;
     for (const file of Array.from(list)) {
       if (next.length >= MAX_FILES) {
-        setError(`At most ${MAX_FILES} photos per generation.`);
-        return;
+        firstError ??= `At most ${MAX_FILES} photos per generation.`;
+        continue;
       }
       if (!ALLOWED_TYPES.includes(file.type)) {
-        setError(`${file.name}: only JPEG, PNG, or WebP images are supported.`);
-        return;
+        firstError ??= `${file.name}: only JPEG, PNG, or WebP images are supported.`;
+        continue;
       }
       if (file.size > MAX_BYTES) {
-        setError(`${file.name}: larger than the 10MB limit.`);
-        return;
+        firstError ??= `${file.name}: larger than the 10MB limit.`;
+        continue;
       }
       next.push({ file, view: nextFreeView(next), previewUrl: URL.createObjectURL(file) });
     }
-    setError(null);
+    setError(firstError);
     setEntries(next);
   }
 
@@ -72,7 +83,14 @@ export function UploadPanel({ busy, onGenerate }: Props) {
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple
-          hidden
+          style={{
+            position: "absolute",
+            width: 1,
+            height: 1,
+            opacity: 0,
+            overflow: "hidden",
+            clip: "rect(0 0 0 0)",
+          }}
           onChange={(e) => {
             addFiles(e.target.files);
             e.target.value = "";

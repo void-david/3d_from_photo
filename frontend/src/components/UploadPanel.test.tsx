@@ -63,3 +63,27 @@ it("disables generate while busy", async () => {
   await upload(input, [pngFile()]);
   expect(screen.getByRole("button", { name: /generate/i })).toBeDisabled();
 });
+
+it("keeps valid files when one file in the batch is rejected", async () => {
+  const { input } = setup();
+  const oversized = pngFile("huge.png");
+  Object.defineProperty(oversized, "size", { value: 11 * 1024 * 1024 });
+  await upload(input, [pngFile("ok.png"), oversized]);
+  expect(screen.getByRole("alert")).toHaveTextContent(/huge\.png/i);
+  expect(screen.getByRole("button", { name: /generate/i })).toBeEnabled();
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+});
+
+it("caps a batch at 4 files and reports the overflow", async () => {
+  const { input } = setup();
+  const files = [
+    pngFile("a.png"),
+    pngFile("b.png"),
+    pngFile("c.png"),
+    pngFile("d.png"),
+    pngFile("e.png"),
+  ];
+  await upload(input, files);
+  expect(screen.getAllByRole("listitem")).toHaveLength(4);
+  expect(screen.getByRole("alert")).toHaveTextContent(/At most 4 photos/i);
+});
