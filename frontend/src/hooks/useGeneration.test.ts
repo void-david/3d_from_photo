@@ -83,3 +83,77 @@ it("keeps polling through transient status failures", async () => {
   });
   expect(result.current.state.phase).toBe("done");
 });
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+}
+
+it("reset during in-flight submit stays idle", async () => {
+  const submit = deferred<string>();
+  const client: ApiClient = {
+    submit: vi.fn(() => submit.promise),
+    status: vi.fn(async () => ({ state: "running", stage: "running" }) as StatusResponse),
+    modelUrl: (id) => `http://api.test/model/${id}.glb`,
+  };
+  const { result } = renderHook(() => useGeneration(client, 1000));
+
+  act(() => {
+    void result.current.start([file], "fast");
+  });
+  expect(result.current.state).toEqual({ phase: "submitting" });
+
+  act(() => {
+    result.current.reset();
+  });
+  expect(result.current.state).toEqual({ phase: "idle" });
+
+  submit.resolve("fc-1");
+  await act(async () => {});
+  expect(result.current.state).toEqual({ phase: "idle" });
+
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1000);
+  });
+  expect(result.current.state).toEqual({ phase: "idle" });
+  expect(client.status).not.toHaveBeenCalled();
+});
+
+it("a second start supersedes the first", async () => {
+  const submit1 = deferred<string>();
+  const submit2 = deferred<string>();
+  const submitCalls: number[] = [];
+  const client: ApiClient = {
+    submit: vi.fn(() => {
+      submitCalls.push(submitCalls.length);
+      return submitCalls.length === 1 ? submit1.promise : submit2.promise;
+    }),
+    status: vi.fn(async () => ({ state: "running", stage: "running" }) as StatusResponse),
+    modelUrl: (id) => `http://api.test/model/${id}.glb`,
+  };
+  const { result } = renderHook(() => useGeneration(client, 1000));
+
+  act(() => {
+    void result.current.start([file], "fast");
+  });
+  act(() => {
+    void result.current.start([file], "fast");
+  });
+
+  submit1.resolve("fc-1");
+  await act(async () => {});
+  submit2.resolve("fc-2");
+  await act(async () => {});
+
+  expect(result.current.state).toMatchObject({ phase: "generating", jobId: "fc-2" });
+
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1000);
+  });
+
+  expect(client.status).toHaveBeenCalledTimes(1);
+  expect(client.status).toHaveBeenCalledWith("fc-2");
+});
