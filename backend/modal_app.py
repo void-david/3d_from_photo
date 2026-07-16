@@ -8,8 +8,9 @@ from pathlib import Path
 
 import modal
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from modal import FunctionCall
 
 from routing import model_config
@@ -106,6 +107,15 @@ web_app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@web_app.exception_handler(RequestValidationError)
+async def request_validation_handler(request, exc):
+    first = exc.errors()[0] if exc.errors() else {}
+    return JSONResponse(
+        status_code=422,
+        content={"detail": {"code": "invalid_request", "message": str(first.get("msg", "invalid request"))}},
+    )
 
 
 @web_app.post("/generate")

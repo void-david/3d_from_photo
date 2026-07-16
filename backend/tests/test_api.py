@@ -75,6 +75,14 @@ def test_generate_multiview_routes_views(client, fake_fn):
     assert cfg["shape_repo"] == "tencent/Hunyuan3D-2mv"
 
 
+def test_generate_missing_images_field_uses_error_contract(client):
+    resp = client.post("/generate", data={"quality": "fast"})
+    assert resp.status_code == 422
+    body = resp.json()["detail"]
+    assert body["code"] == "invalid_request"
+    assert isinstance(body["message"], str)
+
+
 class FakeStatusCall:
     def __init__(self, outcome):
         self.outcome = outcome
