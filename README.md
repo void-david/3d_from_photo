@@ -56,6 +56,16 @@ Frontend (Node 20+):
     cd frontend
     npm install
 
+## Getting good 3D results
+
+Single-photo reconstruction lives and dies by the input. Photograph at a
+**¾ angle** (slightly raised, diagonal — straight-on shots flatten the
+result), fill the frame, and use a plain, contrasting background with even
+lighting. Chunky, matte products (shoes, bags, watches, ceramics)
+reconstruct best; thin or mirror-shiny items (rings, fine jewelry) are the
+hardest for any single-photo model — pick demo products accordingly. The
+same tips appear in the app's upload panel.
+
 ## Demo without any backend (mock mode)
 
     cd frontend

@@ -198,3 +198,24 @@ button.generate:disabled {
   color: #6a6a76;
   font-size: 0.85rem;
 }
+
+.photo-tips {
+  background: #fff;
+  border: 1px solid #e4e4ea;
+  border-radius: 12px;
+  padding: 0.9rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.photo-tips summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.photo-tips ul {
+  margin: 0.6rem 0 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: #45454f;
+  font-size: 0.92rem;
+}
