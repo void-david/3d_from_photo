@@ -1,4 +1,4 @@
-"""Pure request validation — no Modal or FastAPI imports, unit-testable anywhere."""
+"""Pure request validation — no framework imports, unit-testable anywhere."""
 from __future__ import annotations
 
 from dataclasses import dataclass

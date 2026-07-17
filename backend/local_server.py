@@ -1,6 +1,7 @@
 """Local photo-to-3D API: FastAPI + one worker thread running TripoSR."""
 from __future__ import annotations
 
+import logging
 import os
 import re
 import threading
@@ -14,6 +15,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
 from validation import ImageInput, ValidationError, validate_request
+
+logger = logging.getLogger("photo-to-3d")
 
 OUTPUTS_DIR = Path(__file__).resolve().parent / "outputs"
 JOB_ID_RE = re.compile(r"^loc-[a-f0-9]{32}$")
@@ -40,6 +43,7 @@ def _worker() -> None:
             run_engine(image_bytes, quality, str(Path(OUTPUTS_DIR) / f"{job_id}.glb"), set_stage)
             jobs[job_id].update(state="done", stage="done")
         except Exception as e:  # worker must never die
+            logger.exception("job %s failed", job_id)
             jobs[job_id].update(state="error", stage="failed", detail=str(e)[:500])
         finally:
             job_queue.task_done()
