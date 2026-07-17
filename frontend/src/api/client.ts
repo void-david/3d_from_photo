@@ -9,11 +9,13 @@ export interface ApiClient {
 
 export class ApiError extends Error {
   readonly code?: string;
+  readonly status?: number;
 
-  constructor(message: string, code?: string) {
+  constructor(message: string, code?: string, status?: number) {
     super(message);
     this.name = "ApiError";
     this.code = code;
+    this.status = status;
   }
 }
 
@@ -38,7 +40,7 @@ export function createHttpClient(baseUrl: string): ApiClient {
 
     async status(jobId) {
       const res = await fetch(`${baseUrl}/status/${jobId}`);
-      if (!res.ok) throw new ApiError(`Status check failed (${res.status})`);
+      if (!res.ok) throw new ApiError(`Status check failed (${res.status})`, undefined, res.status);
       return (await res.json()) as StatusResponse;
     },
 

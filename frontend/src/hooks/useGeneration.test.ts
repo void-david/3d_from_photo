@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { ApiError } from "../api/client";
 import type { ApiClient } from "../api/client";
 import type { StatusResponse } from "../types";
 import { useGeneration } from "./useGeneration";
@@ -63,6 +64,26 @@ it("reports backend generation errors and reset returns to idle", async () => {
   expect(result.current.state).toEqual({ phase: "error", message: "CUDA out of memory" });
   act(() => result.current.reset());
   expect(result.current.state).toEqual({ phase: "idle" });
+});
+
+it("stops with an error when the job vanishes (404, e.g. server restart)", async () => {
+  const client = scriptedClient([{ state: "running", stage: "generating shape" }]);
+  (client.status as ReturnType<typeof vi.fn>).mockRejectedValue(
+    new ApiError("Status check failed (404)", undefined, 404)
+  );
+  const { result } = renderHook(() => useGeneration(client, 1000));
+  await act(async () => {
+    await result.current.start([file], "fast");
+  });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1000);
+  });
+  expect(result.current.state).toMatchObject({ phase: "error" });
+  const calls = (client.status as ReturnType<typeof vi.fn>).mock.calls.length;
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(3000);
+  });
+  expect((client.status as ReturnType<typeof vi.fn>).mock.calls.length).toBe(calls);
 });
 
 it("keeps polling through transient status failures", async () => {

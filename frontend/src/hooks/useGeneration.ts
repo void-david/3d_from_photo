@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ApiError } from "../api/client";
 import type { ApiClient } from "../api/client";
 import type { Quality, StatusResponse, ViewTag } from "../types";
 
@@ -44,8 +45,17 @@ export function useGeneration(client: ApiClient, pollMs = 2000) {
         let s: StatusResponse;
         try {
           s = await client.status(jobId);
-        } catch {
-          return; // transient network error — keep polling
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 404) {
+            // the job no longer exists (e.g. the server restarted mid-run)
+            if (run.current !== myRun) return;
+            stopPolling();
+            setState({
+              phase: "error",
+              message: "The server no longer knows this generation (it may have restarted). Please try again.",
+            });
+          }
+          return; // otherwise: transient network error — keep polling
         }
         if (run.current !== myRun) return;
         if (s.state === "done") {
