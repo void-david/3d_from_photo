@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { createClient } from "./api/client";
 import { useGeneration } from "./hooks/useGeneration";
+import { PhotoTips } from "./components/PhotoTips";
 import { UploadPanel } from "./components/UploadPanel";
 import { GenerationProgress } from "./components/GenerationProgress";
 import { ViewerPanel } from "./components/ViewerPanel";
@@ -33,6 +34,7 @@ export default function App() {
       </header>
       {tab === "generate" ? (
         <main className="generate-tab">
+          <PhotoTips />
           <UploadPanel
             busy={state.phase === "submitting" || state.phase === "generating"}
             onGenerate={start}
