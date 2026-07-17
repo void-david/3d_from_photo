@@ -1,5 +1,9 @@
 # Photo-to-3D Ecommerce Demo Implementation Plan
 
+> **SUPERSEDED (2026-07-16):** the cloud-GPU backend this plan built (Tasks 3-5)
+> was replaced the same day by a local inference server — see
+> `2026-07-16-local-inference-pivot.md`. Frontend tasks (6-12) remain accurate.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A React demo app that turns product photos into interactive 3D assets via a self-hosted Hunyuan3D-2 pipeline on Modal serverless GPUs.

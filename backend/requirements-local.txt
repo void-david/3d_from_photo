@@ -1,0 +1,20 @@
+# Install torch FIRST, matching your NVIDIA userspace driver's CUDA level.
+# The 560-series driver on this machine supports CUDA 12.6, so use the cu126
+# wheel (runs fine on CPU too until the kernel driver is enabled):
+#   .venv/bin/pip install "torch>=2.6" --index-url https://download.pytorch.org/whl/cu126
+# then: .venv/bin/pip install -r requirements-local.txt
+uvicorn
+numpy
+pillow
+rembg
+onnxruntime
+trimesh
+huggingface_hub
+omegaconf
+einops
+transformers==4.35.0  # TripoSR checkpoint predates the DINO attention refactor in newer versions
+imageio
+# Pure-C++ marching cubes with prebuilt wheels; triposr_engine serves it to
+# TripoSR under the torchmcubes module name (building real torchmcubes needs
+# the full CUDA toolkit, which isn't required for anything else).
+PyMCubes
