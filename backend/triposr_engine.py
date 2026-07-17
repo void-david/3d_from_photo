@@ -18,6 +18,40 @@ def _vendor_path() -> None:
     p = str(VENDOR_DIR)
     if p not in sys.path:
         sys.path.insert(0, p)
+    _install_mcubes_shim()
+
+
+def _install_mcubes_shim() -> None:
+    """TripoSR imports torchmcubes, whose build needs the CUDA toolkit. PyMCubes
+    ships wheels and covers the one call TripoSR makes, so serve it under the
+    torchmcubes module name when the real package isn't installed."""
+    if "torchmcubes" in sys.modules:
+        return
+    try:
+        import torchmcubes  # noqa: F401 — real package, if the user built it
+        return
+    except ImportError:
+        pass
+    import types
+
+    import mcubes
+    import numpy as np
+    import torch
+
+    def marching_cubes(level, threshold):
+        verts, tris = mcubes.marching_cubes(level.detach().cpu().numpy(), threshold)
+        # TripoSR's helper flips vertex axes [2,1,0] after this call to undo
+        # torchmcubes' zyx output; PyMCubes already returns index order, so
+        # pre-flip here to cancel that out.
+        verts = verts[:, [2, 1, 0]]
+        return (
+            torch.from_numpy(verts.astype(np.float32)),
+            torch.from_numpy(tris.astype(np.int64)),
+        )
+
+    shim = types.ModuleType("torchmcubes")
+    shim.marching_cubes = marching_cubes
+    sys.modules["torchmcubes"] = shim
 
 
 def _load_model():

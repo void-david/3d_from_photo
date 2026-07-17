@@ -8,7 +8,7 @@ MIT-licensed) — and shows them in a mock store product page. Spec and plans in
 
     cd backend
     python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-    .venv/bin/pip install "torch>=2.6"          # ~2.5GB, CUDA-enabled; runs on CPU too
+    .venv/bin/pip install "torch>=2.6" --index-url https://download.pytorch.org/whl/cu126
     .venv/bin/pip install -r requirements-local.txt
     git clone --depth 1 https://github.com/VAST-AI-Research/TripoSR vendor/TripoSR
     ./run_local.sh                               # serves http://localhost:8000
