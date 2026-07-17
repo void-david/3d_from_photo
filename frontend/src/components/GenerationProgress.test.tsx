@@ -8,24 +8,24 @@ it("renders nothing when idle", () => {
   expect(container).toBeEmptyDOMElement();
 });
 
-it("explains the cold start while queued", () => {
+it("explains the first-run download while queued", () => {
   render(
     <GenerationProgress
       state={{ phase: "generating", stage: "queued", jobId: "fc-1" }}
       onRetry={() => {}}
     />
   );
-  expect(screen.getByText(/gpu/i)).toBeInTheDocument();
+  expect(screen.getByText(/download/i)).toBeInTheDocument();
 });
 
 it("shows a friendly label for known stages", () => {
   render(
     <GenerationProgress
-      state={{ phase: "generating", stage: "painting texture", jobId: "fc-1" }}
+      state={{ phase: "generating", stage: "preprocessing", jobId: "fc-1" }}
       onRetry={() => {}}
     />
   );
-  expect(screen.getByText(/painting texture/i)).toBeInTheDocument();
+  expect(screen.getByText(/preparing your photos/i)).toBeInTheDocument();
 });
 
 it("shows errors with a retry button", async () => {

@@ -67,8 +67,8 @@ working on the UI with zero setup and no waiting.
 
 ## Tests
 
-    cd backend && .venv/bin/pytest      # 19 tests, no GPU or downloads needed
-    cd frontend && npm test             # 27 tests
+    cd backend && .venv/bin/pytest      # no GPU or downloads needed
+    cd frontend && npm test
     cd frontend && npx tsc -b           # type check
 
 ## Enabling the GPU (Debian 13 + Secure Boot)

@@ -1,11 +1,9 @@
 import type { GenerationState } from "../hooks/useGeneration";
 
 const STAGE_LABELS: Record<string, string> = {
-  queued: "Waiting for a GPU — the first request can take about a minute while one spins up",
-  "GPU starting": "GPU starting up…",
+  queued: "Queued — the first run downloads the model (~1.6GB); later runs start in seconds",
   preprocessing: "Preparing your photos",
   "generating shape": "Generating the 3D shape",
-  "painting texture": "Painting texture",
   exporting: "Exporting the model",
 };
 

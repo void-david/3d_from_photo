@@ -136,7 +136,7 @@ export function UploadPanel({ busy, onGenerate }: Props) {
             checked={quality === "fast"}
             onChange={() => setQuality("fast")}
           />
-          Fast preview (~30–60s)
+          Fast preview (lighter mesh)
         </label>
         <label>
           <input
@@ -145,14 +145,11 @@ export function UploadPanel({ busy, onGenerate }: Props) {
             checked={quality === "high"}
             onChange={() => setQuality("high")}
           />
-          High quality (~2–3 min)
+          High quality (finer detail, bigger file)
         </label>
       </fieldset>
-      {multiview && quality === "fast" && (
-        <p className="hint">
-          Multi-view fast mode runs the larger multi-view model with fewer steps — a bit slower
-          than single-photo fast.
-        </p>
+      {multiview && (
+        <p className="hint">Multi-view isn't supported by the local model yet — please generate from a single photo.</p>
       )}
 
       {error && (

@@ -1,6 +1,6 @@
 import type { ApiClient } from "./client";
 
-const STAGES = ["queued", "GPU starting", "generating shape", "painting texture", "exporting"];
+const STAGES = ["queued", "preprocessing", "generating shape", "exporting"];
 
 export function createMockClient(opts: { msPerStage?: number } = {}): ApiClient {
   const msPerStage = opts.msPerStage ?? 1500;
