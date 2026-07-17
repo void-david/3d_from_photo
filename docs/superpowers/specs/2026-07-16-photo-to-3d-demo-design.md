@@ -101,7 +101,7 @@ plain language with Retry.
 - Backend: validation tests unchanged; API tests run against the FastAPI app
   with the engine stubbed (no model download in CI); one manual smoke
   generation per quality level with the user's real product photos.
-- Frontend: unchanged (29 tests).
+- Frontend: unchanged (27 tests).
 - E2E: manual — browser upload → progress → viewer → storefront tab, on CPU
   now and re-verified when the GPU driver is fixed.
 
