@@ -1,0 +1,13 @@
+# install torch first (large; CUDA-enabled default wheel works on CPU too):
+#   .venv/bin/pip install torch>=2.6
+# then: .venv/bin/pip install -r requirements-local.txt
+uvicorn
+rembg
+onnxruntime
+trimesh
+huggingface_hub
+omegaconf
+einops
+transformers
+imageio
+git+https://github.com/tatsy/torchmcubes.git
